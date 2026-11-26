@@ -1,0 +1,5 @@
+# Molecule Viewer: everything may be crawled, including by AI assistants.
+User-agent: *
+Allow: /
+
+Sitemap: https://moleculeviewer.org/sitemap.xml

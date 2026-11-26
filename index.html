@@ -3,9 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Molecule Viewer</title>
-  <meta name="description" content="Explore real molecules in 3D as electron clouds, then zoom into a single atom, its nucleus and the quarks inside a proton.">
+  <title>Molecule Viewer | Zoom from Everyday Things to Atoms and Quarks in 3D</title>
+  <meta name="description" content="Explore real molecules in 3D as electron clouds, then zoom into a single atom, its nucleus and the quarks inside a proton. Free, in your browser.">
   <meta name="theme-color" content="#03050b">
+  <link rel="canonical" href="https://moleculeviewer.org/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Molecule Viewer">
+  <meta property="og:title" content="Molecule Viewer | Zoom from Everyday Things to Atoms and Quarks in 3D">
+  <meta property="og:description" content="Explore real molecules in 3D as electron clouds, then zoom into a single atom, its nucleus and the quarks inside a proton. Free, in your browser.">
+  <meta property="og:url" content="https://moleculeviewer.org/">
+  <meta property="og:image" content="https://moleculeviewer.org/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Molecule Viewer&#x27;s landing page: everything is made of something smaller">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Molecule Viewer | Zoom from Everyday Things to Atoms and Quarks in 3D">
+  <meta name="twitter:description" content="Explore real molecules in 3D as electron clouds, then zoom into a single atom, its nucleus and the quarks inside a proton. Free, in your browser.">
+  <meta name="twitter:image" content="https://moleculeviewer.org/og-image.jpg">
+  <!-- Structured data for search engines and AI assistants. It repeats the <noscript> text in the body and llms.txt; keep the three in step. -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://moleculeviewer.org/#website", "url": "https://moleculeviewer.org/", "name": "Molecule Viewer", "inLanguage": "en-GB"}, {"@type": "WebApplication", "@id": "https://moleculeviewer.org/#app", "name": "Molecule Viewer", "url": "https://moleculeviewer.org/", "description": "Molecule Viewer is a free interactive 3D explorer of what things are made of. It starts with something you could hold, such as a snowflake, a grain of salt or a computer chip, and zooms in through its material, its molecules, their atoms, the nucleus and a proton's quarks, down to the Planck length: thirty-two powers of ten in one continuous zoom.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any, in a modern web browser", "browserRequirements": "Requires JavaScript and WebGL", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "license": "https://opensource.org/license/mit", "codeRepository": "https://github.com/danamini/molecule-viewer", "image": "https://moleculeviewer.org/og-image.jpg", "screenshot": "https://moleculeviewer.org/og-image.jpg", "featureList": ["Real things to start from: a snowflake, a grain of salt, a diamond, quartz, pencil lead, a gold ring, a cup of coffee and a Zilog Z80 computer chip", "53 molecules with 3D coordinates computed by PubChem and 13 crystal lattices built from measured cell parameters", "Live search across PubChem's 100 million and more compounds", "Molecules drawn as electron clouds, ball and stick, space filling or skeleton, with distances and angles you can measure", "Atoms with their real electron configuration shown as s, p, d and f orbitals", "The nucleus with its true proton and neutron counts, and the quarks inside a proton", "An interactive periodic table and a table of the elementary particles", "A guided journey from a snowflake to the Planck length"]}, {"@type": "FAQPage", "@id": "https://moleculeviewer.org/#faq", "mainEntity": [{"@type": "Question", "name": "What is Molecule Viewer?", "acceptedAnswer": {"@type": "Answer", "text": "A free website that shows what things are made of in 3D. You pick an everyday object or a molecule and zoom in through atoms, the nucleus and quarks to the Planck length."}}, {"@type": "Question", "name": "Where do the molecule shapes come from?", "acceptedAnswer": {"@type": "Answer", "text": "The built-in molecules use 3D coordinates computed by PubChem, and the crystal lattices are built from measured cell parameters. Search reaches PubChem's full catalogue of more than 100 million compounds."}}, {"@type": "Question", "name": "Can I look up any molecule?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Type a name into the search box and Molecule Viewer fetches its structure from PubChem and draws it in 3D."}}, {"@type": "Question", "name": "Is it free, and do I need to install anything?", "acceptedAnswer": {"@type": "Answer", "text": "It is free and open source, and it runs in a web browser with WebGL. There is nothing to install and no account."}}]}]}</script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='6' fill='%23f2b45a'/><ellipse cx='32' cy='32' rx='28' ry='10' fill='none' stroke='%237cc4ff' stroke-width='3'/><ellipse cx='32' cy='32' rx='28' ry='10' fill='none' stroke='%237cc4ff' stroke-width='3' transform='rotate(60 32 32)'/><ellipse cx='32' cy='32' rx='28' ry='10' fill='none' stroke='%237cc4ff' stroke-width='3' transform='rotate(120 32 32)'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,6 +35,31 @@
   </script>
 </head>
 <body>
+  <!-- What the app is, for readers that do not run scripts: search engines, link previews, AI assistants. -->
+  <noscript>
+    <h1>Molecule Viewer</h1>
+    <p>Molecule Viewer is a free interactive 3D explorer of what things are made of. It starts with something you could hold, such as a snowflake, a grain of salt or a computer chip, and zooms in through its material, its molecules, their atoms, the nucleus and a proton&#x27;s quarks, down to the Planck length: thirty-two powers of ten in one continuous zoom.</p>
+    <ul>
+      <li>Real things to start from: a snowflake, a grain of salt, a diamond, quartz, pencil lead, a gold ring, a cup of coffee and a Zilog Z80 computer chip</li>
+      <li>53 molecules with 3D coordinates computed by PubChem and 13 crystal lattices built from measured cell parameters</li>
+      <li>Live search across PubChem&#x27;s 100 million and more compounds</li>
+      <li>Molecules drawn as electron clouds, ball and stick, space filling or skeleton, with distances and angles you can measure</li>
+      <li>Atoms with their real electron configuration shown as s, p, d and f orbitals</li>
+      <li>The nucleus with its true proton and neutron counts, and the quarks inside a proton</li>
+      <li>An interactive periodic table and a table of the elementary particles</li>
+      <li>A guided journey from a snowflake to the Planck length</li>
+    </ul>
+    <h2>What is Molecule Viewer?</h2>
+    <p>A free website that shows what things are made of in 3D. You pick an everyday object or a molecule and zoom in through atoms, the nucleus and quarks to the Planck length.</p>
+    <h2>Where do the molecule shapes come from?</h2>
+    <p>The built-in molecules use 3D coordinates computed by PubChem, and the crystal lattices are built from measured cell parameters. Search reaches PubChem&#x27;s full catalogue of more than 100 million compounds.</p>
+    <h2>Can I look up any molecule?</h2>
+    <p>Yes. Type a name into the search box and Molecule Viewer fetches its structure from PubChem and draws it in 3D.</p>
+    <h2>Is it free, and do I need to install anything?</h2>
+    <p>It is free and open source, and it runs in a web browser with WebGL. There is nothing to install and no account.</p>
+    <p><a href="https://github.com/danamini/molecule-viewer">Source code on GitHub</a> · <a href="https://spectrum.moleculeviewer.org/">Full Spectrum, the sibling app on the electromagnetic spectrum</a></p>
+    <p><strong>Molecule Viewer needs JavaScript and WebGL to run.</strong></p>
+  </noscript>
   <div id="stage" aria-label="3D view. Drag to turn, scroll to zoom; scroll in past the closest zoom to enter an atom."></div>
   <div class="grain" aria-hidden="true"></div>
 

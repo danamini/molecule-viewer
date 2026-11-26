@@ -1,0 +1,41 @@
+# Molecule Viewer
+
+> Molecule Viewer is a free interactive 3D explorer of what things are made of. It starts with something you could hold, such as a snowflake, a grain of salt or a computer chip, and zooms in through its material, its molecules, their atoms, the nucleus and a proton's quarks, down to the Planck length: thirty-two powers of ten in one continuous zoom.
+
+Address: https://moleculeviewer.org/
+Price: free. Licence: MIT (open source). Runs in a web browser with WebGL; nothing to install, no account.
+
+## What is in it
+
+- Real things to start from: a snowflake, a grain of salt, a diamond, quartz, pencil lead, a gold ring, a cup of coffee and a Zilog Z80 computer chip
+- 53 molecules with 3D coordinates computed by PubChem and 13 crystal lattices built from measured cell parameters
+- Live search across PubChem's 100 million and more compounds
+- Molecules drawn as electron clouds, ball and stick, space filling or skeleton, with distances and angles you can measure
+- Atoms with their real electron configuration shown as s, p, d and f orbitals
+- The nucleus with its true proton and neutron counts, and the quarks inside a proton
+- An interactive periodic table and a table of the elementary particles
+- A guided journey from a snowflake to the Planck length
+
+## Questions
+
+### What is Molecule Viewer?
+
+A free website that shows what things are made of in 3D. You pick an everyday object or a molecule and zoom in through atoms, the nucleus and quarks to the Planck length.
+
+### Where do the molecule shapes come from?
+
+The built-in molecules use 3D coordinates computed by PubChem, and the crystal lattices are built from measured cell parameters. Search reaches PubChem's full catalogue of more than 100 million compounds.
+
+### Can I look up any molecule?
+
+Yes. Type a name into the search box and Molecule Viewer fetches its structure from PubChem and draws it in 3D.
+
+### Is it free, and do I need to install anything?
+
+It is free and open source, and it runs in a web browser with WebGL. There is nothing to install and no account.
+
+## Links
+
+- [Molecule Viewer](https://moleculeviewer.org/): the app
+- [Source code on GitHub](https://github.com/danamini/molecule-viewer)
+- [Full Spectrum, the sibling app on the electromagnetic spectrum](https://spectrum.moleculeviewer.org/)

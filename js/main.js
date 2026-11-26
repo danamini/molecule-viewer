@@ -11,6 +11,8 @@ import { PARTICLES, PARTICLE_FAMILIES } from './particles.js';
 import { THINGS, THING, THING_ICONS, partElements, elementBadges } from './things.js';
 
 const $ = s => document.querySelector(s);
+// The landing page's title is the one written in index.html (the one search results show).
+const HOME_TITLE = document.title;
 const hex = n => `#${n.toString(16).padStart(6, '0')}`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (n, d = 2) => Number(n).toLocaleString('en-GB', { maximumFractionDigits: d });
@@ -1153,7 +1155,7 @@ function showIntro() {
   document.body.classList.add('on-intro');
   if (stage.current?.kind !== 'snowflake') loadSnowflake();
   history.replaceState(null, '', location.pathname);
-  document.title = 'Molecule Viewer';
+  document.title = HOME_TITLE;
 }
 function hideIntro() {
   $('#intro').hidden = true;
