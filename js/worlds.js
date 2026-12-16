@@ -1,6 +1,7 @@
 // Levels that are not molecules: a snowflake (the top of the ice journey), the periodic table (a place to
 // pick any atom), and the Planck scale (the bottom of everything). Each returns the same shape as the
 // levels in dive.js: { kind, group, radius, metresPerUnit, update(t), fade(f) }, plus next() to dive.
+import { PLANCK_METRES } from './scale.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -137,7 +138,7 @@ async function tileAtlas() {
     g.font = '400 17px "IBM Plex Sans", sans-serif';
     g.textAlign = 'right';
     g.fillStyle = 'rgba(255,255,255,0.75)';
-    g.fillText(el.mass >= 100 ? el.mass.toFixed(el.mass % 1 ? 1 : 0) : el.mass.toFixed(2), x + cell - 18, y + 35);
+    g.fillText(!el.standard ? `[${el.A}]` : el.mass >= 100 ? el.mass.toFixed(el.mass % 1 ? 1 : 0) : el.mass.toFixed(2), x + cell - 18, y + 35);
     g.fillStyle = '#ffffff';
     g.font = `800 ${el.symbol.length > 2 ? 62 : 78}px "Big Shoulders Display", sans-serif`;
     g.textAlign = 'center';
@@ -161,34 +162,35 @@ const BODY = { O: 65, C: 18.5, H: 9.5, N: 3.2, Ca: 1.5, P: 1.0, K: 0.4, S: 0.3, 
 const GASES = new Set(['H', 'He', 'N', 'O', 'F', 'Ne', 'Cl', 'Ar', 'Kr', 'Xe', 'Rn']);
 const LIQUIDS = new Set(['Br', 'Hg']);
 const ramp = (t, stops) => {
+  t = Math.max(0, Math.min(1, t));
   const c = new THREE.Color();
   const k = Math.min(stops.length - 2, Math.floor(t * (stops.length - 1)));
   return c.setHex(stops[k]).lerp(new THREE.Color(stops[k + 1]), t * (stops.length - 1) - k);
 };
 export const TABLE_VIEWS = {
-  family: { label: 'Families', note: 'Coloured by family: elements in one family share their outer electrons, and so their chemistry.',
+  family: { label: 'Families', note: 'These colours group elements by broad chemical similarities. Elements in the same column often have similar outer electron configurations.',
     of: el => ({ color: new THREE.Color(FAMILY_COLORS[el.family]).offsetHSL(0, 0.4, -0.1), rise: 0, lit: true }) },
-  mass: { label: 'Weight', note: 'Height and colour by atomic mass: from hydrogen, 1, to oganesson, about 290 times heavier.',
+  mass: { label: 'Weight', note: 'Height and colour use standard atomic weights where available. Brackets show the mass number of an example isotope elsewhere.',
     of: el => ({ color: ramp(el.mass / 294, [0x3b6fd8, 0x7cc4ff, 0xf2b45a, 0xff5a3c]), rise: 0.05 + 2.4 * el.mass / 294, lit: true }) },
-  state: { label: 'Gas, liquid, solid', note: 'At room temperature. The eleven gases float up; only bromine and mercury are liquid.',
+  state: { label: 'Gas, liquid, solid', note: 'At 20 °C and normal atmospheric pressure, eleven gases rise above the table. Bromine and mercury are liquids. Dim tiles are unclassified here.',
     of: el => GASES.has(el.symbol) ? { color: new THREE.Color(0x7cc4ff), rise: 1.1, lit: true }
       : LIQUIDS.has(el.symbol) ? { color: new THREE.Color(0x5fd6b4), rise: 0.5, lit: true }
         : el.Z >= 100 ? { color: new THREE.Color(0x3a4256), rise: 0, lit: false }
           : { color: new THREE.Color(0x8f9ab8), rise: 0, lit: true } },
-  body: { label: 'In your body', note: 'Height by share of your body’s mass, on a log scale: 65% oxygen, down to traces of cobalt and molybdenum.',
+  body: { label: 'In your body', note: 'Approximate mass fractions for an example human body, on a log scale. Body composition varies. Dim tiles have no value in this sample.',
     of: el => BODY[el.symbol] ? { color: ramp((Math.log10(BODY[el.symbol]) + 5) / 7, [0x5a3cd8, 0xff7a9a, 0xffd36b]), rise: 0.15 + 0.32 * (Math.log10(BODY[el.symbol]) + 5), lit: true, scale: 0.5 + 0.075 * (Math.log10(BODY[el.symbol]) + 5) }
       : { color: new THREE.Color(0x283044), rise: 0, lit: false, scale: 0.42 } },
-  block: { label: 'Orbital blocks', note: 'Coloured by the orbital shape being filled. Two s columns, six p, ten d and fourteen f: s holds 2 electrons, p 6, d 10, f 14. That is why the table has the shape it does.',
+  block: { label: 'Orbital blocks', note: 'The s, p, d and f subshells hold 2, 6, 10 and 14 electrons. This layout places La and Ac in the d block and the next 14 elements of each series in the f block.',
     of: el => {
       const p = tablePosition(el.Z);
-      const l = p.f ? 'f' : el.Z === 2 || p.col <= 1 ? 's' : p.col >= 12 ? 'p' : 'd';
+      const l = p.f ? (el.Z === 57 || el.Z === 89 ? 'd' : 'f') : el.Z === 2 || p.col <= 1 ? 's' : p.col >= 12 ? 'p' : 'd';
       return { color: new THREE.Color({ s: 0x7cc4ff, p: 0xf2b45a, d: 0xe58cff, f: 0x8ef0b0 }[l]).offsetHSL(0, 0.25, -0.12), rise: { s: 0.15, p: 0.3, d: 0.45, f: 0.6 }[l], lit: true };
     } },
-  sizes: { label: 'Atom sizes', note: 'Each tile scaled to its atom’s true relative size (covalent radius). They shrink across each row as the nucleus pulls harder, and swell down each column as shells are added: caesium is eight times wider than hydrogen.',
+  sizes: { label: 'Atom sizes', note: 'Tile width represents covalent radius. Radii generally decrease across a period and increase down a group. Dim tiles lack a radius in this dataset.',
     of: el => el.Z <= 96
       ? { color: new THREE.Color(FAMILY_COLORS[el.family]).offsetHSL(0, 0.3, -0.06), rise: 0.1, lit: true, scale: el.covalent / MAX_COV } // true proportion: caesium's tile eight times hydrogen's
       : { color: new THREE.Color(0x283044), rise: 0, lit: false, scale: 0.22 } },
-  made: { label: 'Made by people', note: 'Everything after plutonium has only ever been made by people, in reactors, accelerators and bomb tests, often a few atoms at a time.',
+  made: { label: 'Made by people', note: 'Highlighted elements have atomic numbers above 94. Scientists produce them in nuclear reactions, sometimes only a few atoms at a time.',
     of: el => el.Z > 94 ? { color: ramp((el.Z - 95) / 23, [0xe58cff, 0xff5a8a]), rise: 0.25 + (el.Z - 95) * 0.04, lit: true }
       : { color: new THREE.Color(0x283044), rise: 0, lit: false } },
 };
@@ -370,7 +372,7 @@ export function planckLevel() {
     bubbles.push(m);
   }
   return {
-    kind: 'planck', group, radius: 7, metresPerUnit: 1.616e-35, sizeMetres: 1.616e-35,
+    kind: 'planck', group, radius: 7, metresPerUnit: PLANCK_METRES, sizeMetres: PLANCK_METRES,
     update(t) {
       tick(group, t);
       for (const m of bubbles) {
@@ -385,8 +387,7 @@ export function planckLevel() {
 
 // ---------------------------------------------------------------- one fundamental particle
 
-// As far as anyone has measured, every fundamental particle is a point: no size, nothing inside
-// (experiments find no structure down to about 10^-18 m). What can be drawn is around it: for a charged
+// Field illustrations have no measured particle diameter. For a charged
 // particle its electric field and the vacuum fizzing with short-lived pairs that screen it; for a quark or
 // gluon a flicker of colour charge; for a force carrier, ripples; for a neutrino, almost nothing.
 export function particleLevel(p = PARTICLE.e) {
@@ -467,7 +468,7 @@ export function particleLevel(p = PARTICLE.e) {
     group.add(trail);
   }
   return {
-    kind: 'particle', particle: p, group, radius: 6.5, metresPerUnit: 1e-18 / 12, sizeMetres: 1e-18,
+    kind: 'particle', particle: p, group, radius: 6.5, metresPerUnit: null, noScale: true,
     update(t) { tick(group, t); extras.forEach(f => f(t)); },
     fade(f) { fadeMaterials(group, f); (group.userData.shells || []).forEach(s => { s.userData.fade = f; }); },
   };

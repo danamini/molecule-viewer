@@ -145,15 +145,16 @@ export function moleculeCloud(mol, budget = 240000) {
         out.addScaledVector(perp, gauss() * 0.16).addScaledVector(perp2, gauss() * 0.16);
       } else {
         const side = Math.random() < 0.5 ? -1 : 1;
-        const p = lobe === 1 ? perp : perp2;
-        const q = lobe === 1 ? perp2 : perp;
+        // The stick offset lies in the bond plane. A π orbital is normal to it.
+        const p = lobe === 1 ? perp2 : perp;
+        const q = lobe === 1 ? perp : perp2;
         out.addScaledVector(p, side * (0.42 + gauss() * 0.1)).addScaledVector(q, gauss() * 0.14);
       }
       return t;
     };
-    const lobes = bond.order >= 3 ? [0, 1, 2] : bond.order === 2 ? [0, 1] : [0];
+    const lobes = bond.order >= 3 ? [0, 1, 2] : bond.order > 1 ? [0, 1] : [0];
     for (const lobe of lobes) {
-      const count = lobe === 0 ? n : Math.round(n * 0.7);
+      const count = lobe === 0 ? n : Math.round(n * (bond.order === 1.5 ? 0.35 : 0.7));
       for (let i = 0; i < count; i++) {
         const t = sample(a, lobe);
         sample(b, lobe);

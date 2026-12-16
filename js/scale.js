@@ -4,6 +4,11 @@ import { element } from './elements.js';
 
 const SCREEN_METRES_PER_PX = 0.0254 / 96; // a CSS pixel is defined as 1/96 inch
 const PERSON = 1.7;
+export const PLANCK_METRES = 1.616255e-35;
+export const PROTON_RMS_FM = 0.84075;
+// Use twice the proton rms charge radius for hydrogen-1. Elsewhere use
+// the empirical nuclear radius rule, which works best for heavier nuclei.
+export const nucleusDiameterFm = A => 2 * (A === 1 ? PROTON_RMS_FM : 1.2 * Math.cbrt(A));
 
 const WORDS = [[1e33, 'decillion'], [1e30, 'nonillion'], [1e27, 'octillion'], [1e24, 'septillion'], [1e21, 'sextillion'],
   [1e18, 'quintillion'], [1e15, 'quadrillion'], [1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million']];
@@ -61,19 +66,17 @@ export function analogy(level) {
   if (!level) return '';
   let subject, size, refName, ref;
   switch (level.kind) {
-    case 'thing': subject = `this ${lowerName(level.thing.name)}`; size = level.sizeMetres; refName = 'each atom in it'; ref = 2.5e-10; break;
-    case 'snowflake': subject = 'this snowflake'; size = 3e-3; refName = 'each water molecule in it'; ref = 2.8e-10; break;
+    case 'thing': subject = `this ${lowerName(level.thing.name)}`; size = level.sizeMetres; refName = 'an example atom 0.25 nm wide'; ref = 2.5e-10; break;
+    case 'snowflake': subject = 'this snowflake'; size = 3e-3; refName = 'the spacing between neighbouring oxygens'; ref = 2.8e-10; break;
     case 'molecule':
+      if (level.mol.flat) return 'This is a 2D connectivity diagram. Distances and angles have no physical scale.';
       subject = level.mol.crystal ? `this piece of ${level.mol.name.toLowerCase()}` : `this ${level.mol.name.toLowerCase()} molecule`;
       size = level.sizeMetres; refName = 'a human hair'; ref = 7e-5; break;
     case 'atom': subject = `this ${level.data.el.name.toLowerCase()} atom`; size = atomSize(level.data.el.symbol); refName = 'a grain of sand'; ref = 5e-4; break;
-    case 'nucleus': subject = 'this nucleus'; size = 2.4e-15 * Math.cbrt(level.A); refName = 'the whole atom'; ref = atomSize(level.parentSymbol); break;
+    case 'nucleus': subject = 'this nucleus'; size = nucleusDiameterFm(level.A) * 1e-15; refName = 'the whole atom'; ref = atomSize(level.parentSymbol); break;
     case 'nucleon': subject = `this ${level.nucleon}`; size = 1.7e-15; refName = 'the whole atom'; ref = atomSize(level.parentSymbol); break;
-    case 'particle': {
-      const h = 1.06e-10 * PERSON / 1e-18;
-      return `Its size, if it has one, is under 10⁻¹⁸ m. Blown up to your height, that limit would make a hydrogen atom ${formatHuman(h)} across: ${compare(h)}.`;
-    }
-    case 'planck': return `If the Planck length were a metre, a proton would be ${formatHuman(1.7e-15 / 1.616e-35)} across: ${compare(1.7e-15 / 1.616e-35)}.`;
+    case 'particle': return 'This picture illustrates interactions. The Standard Model treats elementary particles as pointlike.';
+    case 'planck': return `If the Planck length were a metre, a proton would be ${formatHuman(1.7e-15 / PLANCK_METRES)} across: ${compare(1.7e-15 / PLANCK_METRES)}.`;
     default: return '';
   }
   const k = PERSON / size;
@@ -85,7 +88,5 @@ export function analogy(level) {
 export const RULER = { top: 1, bottom: -36 };
 export const RULER_MARKS = [
   [1.7, 'You'], [3e-3, 'Snowflake'], [7e-5, 'Hair'], [1e-9, 'Molecule'],
-  [3e-10, 'Atom'], [5e-15, 'Nucleus'], [1.7e-15, 'Proton'], [1.616e-35, 'Planck length'],
+  [3e-10, 'Atom'], [5e-15, 'Nucleus'], [1.7e-15, 'Proton'], [PLANCK_METRES, 'Planck length'],
 ];
-// below about 10^-19 m nothing has been measured: the LHC's reach
-export const UNEXPLORED = [-19, Math.log10(1.616e-35)];

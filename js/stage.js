@@ -75,8 +75,7 @@ export function createStage(container, events = {}) {
   controls.dampingFactor = 0.07;
   controls.rotateSpeed = 0.7;
   controls.zoomSpeed = 0.9;
-  // spin is on by default; with reduced motion asked for, it turns slowly instead of not at all
-  controls.autoRotate = true;
+  controls.autoRotate = !reduceMotion;
   controls.autoRotateSpeed = reduceMotion ? 0.18 : 0.55;
 
   const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
@@ -103,16 +102,23 @@ export function createStage(container, events = {}) {
     scene.environment = LOOK[name].studio ? studioEnv : roomEnv;
   }
 
+  let clearAspect;
   function resize() {
     const w = container.clientWidth, h = container.clientHeight;
     renderer.setSize(w, h);
     labelRenderer.setSize(w, h);
     composer.setSize(w, h);
     camera.aspect = w / h;
+    // The camera stays centred, so reserve the same space on either side.
+    clearAspect = (w - 2 * events.sideInset()) / h;
     camera.updateProjectionMatrix();
     PROJ.value = (h * renderer.getPixelRatio()) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
   }
-  new ResizeObserver(resize).observe(container);
+  new ResizeObserver(() => {
+    const oldAspect = clearAspect;
+    resize();
+    if (!transition && current() && Math.abs(oldAspect - clearAspect) > 0.01) frameLevel(current(), true);
+  }).observe(container);
   resize();
 
   // ------------------------------------------------------------ levels
@@ -128,7 +134,7 @@ export function createStage(container, events = {}) {
 
   function fitDistance(radius) {
     const fov = THREE.MathUtils.degToRad(camera.fov);
-    const aspect = Math.min(1, camera.aspect);
+    const aspect = Math.min(1, events.fullWidth() ? camera.aspect : clearAspect);
     // the side panels cover part of a wide view, so frame a little wider there
     const panels = innerWidth > 900 ? 1.18 : 1;
     return radius / Math.sin(fov / 2) / Math.max(0.36, aspect) * 0.92 * panels;
@@ -208,7 +214,7 @@ export function createStage(container, events = {}) {
     group.add(measure);
     return {
       kind: 'molecule', mol: m, group, visual, proxies, labels, measure, rings, style: styleName,
-      radius: styleName === 'space' ? m.radius + 1.1 : m.radius, metresPerUnit: 1e-10, sizeMetres: m.extent * 1e-10,
+      noScale: !!m.flat, radius: styleName === 'space' ? m.radius + 1.1 : m.radius, metresPerUnit: m.flat ? null : 1e-10, sizeMetres: m.flat ? null : m.extent * 1e-10,
       born: clock.elapsedTime, child: m.child,
       update(t) {
         tick(group, t);
@@ -376,6 +382,9 @@ export function createStage(container, events = {}) {
   }
 
   function setRoot(level) {
+    clearHover();
+    clearSelection();
+    push.armed = push.direction = 0;
     while (levels.length) disposeLevel(levels.pop());
     transition = null;
     attachNext(level);
@@ -392,17 +401,18 @@ export function createStage(container, events = {}) {
   function showMolecule(m, styleName = mode) {
     mode = styleName;
     setRoot(buildMoleculeLevel(m, styleName));
-    drawMeasure();
   }
 
-  async function showTable(counts, view) {
+  async function showTable(counts, view, signal) {
     const level = await tableLevel(counts);
+    if (signal?.aborted) return;
     if (view) level.setView(view);
     setRoot(level);
   }
 
-  async function showParticles() {
+  async function showParticles(signal) {
     const level = await particlesLevel();
+    if (signal?.aborted) return;
     setRoot(level);
   }
 
@@ -468,13 +478,13 @@ export function createStage(container, events = {}) {
     const fresh = buildMoleculeLevel(cur.mol, styleName);
     fresh.born = clock.elapsedTime - (styleName === 'cloud' ? 0.9 : 0.25);
     fresh.focusInParent = cur.focusInParent;
+    fresh.partOf = cur.partOf;
     if (cur.rings && fresh.rings) fresh.rings.visible = cur.rings.visible;
     levels[levels.length - 1] = fresh;
     disposeLevel(cur);
     scene.add(fresh.group);
     setLook(styleName);
     frameLevel(fresh);
-    selection = [];
     drawMeasure();
     emitLevels();
   }
@@ -495,6 +505,8 @@ export function createStage(container, events = {}) {
     const next = attachNext(out.level);
     next.focusInParent = out.focus;
     next.born = clock.elapsedTime;
+    camFly = null;
+    clearSelection();
     levels.push(next);
     scene.add(next.group);
     next.fade(0);
@@ -507,8 +519,6 @@ export function createStage(container, events = {}) {
       mppTo: metresPerPx(next, dist),
     };
     clearHover();
-    selection = [];
-    drawMeasure();
     setLook(lookName(next));
     events.onDiveStart?.(next);
     return true;
@@ -518,6 +528,8 @@ export function createStage(container, events = {}) {
     if (transition || levels.length < 2) return false;
     const from = current();
     const to = levels[levels.length - 2];
+    camFly = null;
+    clearSelection();
     to.group.visible = true;
     scene.add(to.group);
     transition = {
@@ -593,7 +605,19 @@ export function createStage(container, events = {}) {
   }
 
   // Scrolling in past the closest zoom dives a level; scrolling out past the farthest surfaces.
-  const push = { armed: 0, last: 0 };
+  const push = { armed: 0, last: 0, direction: 0 };
+  // Absorb the tail of a wheel gesture before OrbitControls zooms the next model.
+  renderer.domElement.addEventListener('wheel', e => {
+    if (!push.direction) return;
+    const now = performance.now();
+    if (now - push.last > 350 || Math.sign(e.deltaY) !== push.direction) {
+      push.direction = 0;
+      return;
+    }
+    push.last = now;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, { capture: true, passive: false });
   // stop scrolling partway and the hint fades rather than staying on screen
   let pushIdle = null;
   renderer.domElement.addEventListener('wheel', e => {
@@ -607,11 +631,11 @@ export function createStage(container, events = {}) {
     if (e.deltaY < 0 && d <= controls.minDistance * 1.05 && current()?.next) {
       push.armed += -e.deltaY;
       events.onPush?.(Math.min(1, push.armed / 500), 1);
-      if (push.armed > 500) { push.armed = 0; dive(hover?.index); }
+      if (push.armed > 500) { push.armed = 0; if (dive(hover?.index)) push.direction = -1; }
     } else if (e.deltaY > 0 && d >= controls.maxDistance * 0.95 && levels.length > 1) {
       push.armed += e.deltaY;
       events.onPush?.(Math.min(1, push.armed / 500), -1);
-      if (push.armed > 500) { push.armed = 0; surface(); }
+      if (push.armed > 500) { push.armed = 0; if (surface()) push.direction = 1; }
     } else {
       push.armed = 0;
       events.onPush?.(0, 0);
@@ -685,12 +709,28 @@ export function createStage(container, events = {}) {
     return h;
   }
 
+  function measureExample(indices) {
+    const level = current();
+    if (transition || !level?.mol || level.mol.flat) return;
+    const [a, b, c] = indices.map(i => level.mol.atoms[i].pos);
+    const axis = a.clone().sub(b).normalize();
+    const normal = c && axis.clone().cross(c.clone().sub(b));
+    // Look straight at the angle. For collinear atoms choose a perpendicular view.
+    let viewDir = normal?.lengthSq() > 1e-8 ? normal.normalize()
+      : new THREE.Vector3(0, 0, 1).addScaledVector(axis, -axis.z).normalize();
+    if (level.mol.key === 'buckminsterfullerene') viewDir = b.clone().normalize();
+    else if (viewDir.dot(camera.position) < 0) viewDir.negate();
+    frameLevel({ ...level, viewDir });
+    selection = indices.slice();
+    drawMeasure();
+  }
   function toggleSelect(index) {
+    if (current()?.mol?.flat) return [];
     const at = selection.indexOf(index);
     if (at >= 0) selection.splice(at, 1);
     else {
       selection.push(index);
-      if (selection.length > 3) selection.shift();
+      if (selection.length > 3) selection = [index];
     }
     drawMeasure();
     return selection.slice();
@@ -733,8 +773,10 @@ export function createStage(container, events = {}) {
       line.renderOrder = 10;
       g.add(line);
       const d = atoms[k - 1].pos.distanceTo(atoms[k].pos);
-      const bonded = atoms[k - 1].bonds.some(bd => (bd.a === atoms[k].i || bd.b === atoms[k].i) && bd.order > 0);
-      report.distances.push({ from: k, to: k + 1, d, bonded });
+      const link = atoms[k - 1].bonds.find(bd => bd.a === atoms[k].i || bd.b === atoms[k].i);
+      const kind = link ? ({ 0: 'contact', 1: 'single', 1.5: 'delocalised', 2: 'double', 3: 'triple' })[link.order]
+        : lvl.mol.hbonds.some(bd => [bd.a, bd.b].every(i => i === selection[k - 1] || i === selection[k])) ? 'H-bond' : '';
+      report.distances.push({ from: k, to: k + 1, d, kind });
       const div = document.createElement('div');
       div.className = 'measure-label';
       div.innerHTML = `<small>${k}–${k + 1}</small> ${d.toFixed(2)} Å`;
@@ -750,7 +792,8 @@ export function createStage(container, events = {}) {
       const lbl = new CSS2DObject(div);
       // just outside the angle, away from the two bonds, so it never sits on the atom
       const out = atoms[1].pos.clone().sub(atoms[0].pos).normalize().add(atoms[1].pos.clone().sub(atoms[2].pos).normalize()).normalize();
-      lbl.position.copy(atoms[1].pos).addScaledVector(out, atomDrawnRadius(lvl, atoms[1].symbol) * 1.25);
+      if (out.lengthSq() < 1e-8) out.set(0, -1, 0);
+      lbl.position.copy(atoms[1].pos).addScaledVector(out, Math.max(0.55, atomDrawnRadius(lvl, atoms[1].symbol) * 1.45));
       g.add(lbl);
     }
     events.onMeasure?.(atoms.length ? report : null);
@@ -784,11 +827,13 @@ export function createStage(container, events = {}) {
   let frames = 0;
   function frame() {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, clock.getDelta());
+    // Camera moves follow elapsed time even when rendering falls below 20 fps.
+    const elapsed = clock.getDelta();
+    const dt = Math.min(0.05, elapsed);
     const t = clock.elapsedTime;
-    if (transition) runTransition(dt);
+    if (transition) runTransition(elapsed);
     if (camFly && !transition) {
-      camFly.t = Math.min(1, camFly.t + dt / camFly.dur);
+      camFly.t = Math.min(1, camFly.t + elapsed / camFly.dur);
       const e = ease(camFly.t);
       controls.target.lerpVectors(camFly.fromT, new THREE.Vector3(), e);
       camera.position.lerpVectors(camFly.from, camFly.to, e);
@@ -817,7 +862,7 @@ export function createStage(container, events = {}) {
 
   return {
     renderer, camera, controls,
-    showMolecule, showTable, showParticles, showSnowflake, showThing, setMode, dive, surface, surfaceTo, pickAt, hoverAt, toggleSelect, clearSelection,
+    showMolecule, showTable, showParticles, showSnowflake, showThing, setMode, dive, surface, surfaceTo, pickAt, hoverAt, toggleSelect, measureExample, clearSelection,
     scaleBar, screenshot,
     get levels() { return levels; },
     get current() { return current(); },
@@ -863,7 +908,7 @@ export function createStage(container, events = {}) {
       const rect = renderer.domElement.getBoundingClientRect();
       return { x: rect.left + (v.x + 1) / 2 * rect.width, y: rect.top + (1 - v.y) / 2 * rect.height };
     },
-    reframe() { if (current()) frameLevel(current()); },
+    reframe() { if (!transition && current()) frameLevel(current()); },
   };
 }
 

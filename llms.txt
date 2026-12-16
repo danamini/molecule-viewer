@@ -8,11 +8,11 @@ Price: free. Licence: MIT (open source). Runs in a web browser with WebGL; nothi
 ## What is in it
 
 - Real things to start from: a snowflake, a grain of salt, a diamond, quartz, pencil lead, a gold ring, a cup of coffee and a Zilog Z80 computer chip
-- 53 molecules with 3D coordinates computed by PubChem and 13 crystal lattices built from measured cell parameters
+- 42 PubChem conformers, 10 experimental NIST geometries, a C60 cage based on electron diffraction and 13 crystal structures
 - Live search across PubChem's 100 million and more compounds
 - Molecules drawn as electron clouds, ball and stick, space filling or skeleton, with distances and angles you can measure
-- Atoms with their real electron configuration shown as s, p, d and f orbitals
-- The nucleus with its true proton and neutron counts, and the quarks inside a proton
+- Neutral atoms with approximate s, p, d and f orbital models
+- Example isotopes with their proton and neutron counts, and the quarks inside a proton
 - An interactive periodic table and a table of the elementary particles
 - A guided journey from a snowflake to the Planck length
 
@@ -24,11 +24,11 @@ A free website that shows what things are made of in 3D. You pick an everyday ob
 
 ### Where do the molecule shapes come from?
 
-The built-in molecules use 3D coordinates computed by PubChem, and the crystal lattices are built from measured cell parameters. Search reaches PubChem's full catalogue of more than 100 million compounds.
+Most coordinates come from PubChem3D. Ten small molecules use experimental data from NIST. The C60 model uses two measured bond lengths. Crystals are finite lattice fragments. Search reaches PubChem's full catalogue of more than 100 million compounds.
 
 ### Can I look up any molecule?
 
-Yes. Type a name into the search box and Molecule Viewer fetches its structure from PubChem and draws it in 3D.
+Search by name or formula. If PubChem returns only a 2D layout, the viewer disables physical measurements.
 
 ### Is it free, and do I need to install anything?
 

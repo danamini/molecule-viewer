@@ -32,10 +32,16 @@ export function buildModel(entry) {
   }
   let radius = 0;
   atoms.forEach(a => { radius = Math.max(radius, a.pos.length() + element(a.symbol).vdw * 0.6); });
-  const box = new THREE.Box3();
-  atoms.forEach(a => box.expandByPoint(a.pos));
-  const size = box.getSize(new THREE.Vector3());
-  return { ...entry, atoms, bonds, hbonds, radius: Math.max(radius, 2), extent: Math.max(size.x, size.y, size.z) + 2 * 1.2 };
+  // Maximum separation across the union of van der Waals spheres. This is
+  // invariant under rotations and includes the actual elements at either end.
+  const radii = atoms.map(a => element(a.symbol).vdw);
+  let extent = 0;
+  if (!entry.flat) for (let i = 0; i < atoms.length; i++) {
+    for (let j = 0; j <= i; j++) {
+      extent = Math.max(extent, radii[i] + atoms[i].pos.distanceTo(atoms[j].pos) + radii[j]);
+    }
+  }
+  return { ...entry, atoms, bonds, hbonds, radius: Math.max(radius, 2), extent };
 }
 
 // Hill order formula from the atoms themselves (used for searched molecules lacking one)
@@ -99,11 +105,23 @@ export function solidModel(mol, styleName) {
         group.add(m);
         continue;
       }
-      const n = style.single ? 1 : Math.min(bond.order, 3);
+      const partial = !style.single && bond.order === 1.5;
+      const n = style.single ? 1 : Math.min(Math.ceil(bond.order), 3);
       const radius = n === 1 ? style.bond : style.multi;
       const offsets = n === 1 ? [0] : n === 2 ? [-0.5, 0.5] : [-1, 0, 1];
       for (const o of offsets) {
         const shift = bond.perp.clone().multiplyScalar(o * style.gap * (n === 2 ? 1.6 : 1.4));
+        // A dashed inner stroke represents the shared π contribution.
+        if (partial && o > 0) {
+          for (const t of [0.25, 0.45, 0.65]) {
+            const m = new THREE.Mesh(cylinder, atomMaterial(solidColor(A.symbol)));
+            m.position.copy(A.pos).addScaledVector(axis, t).add(shift);
+            m.quaternion.copy(q);
+            m.scale.set(radius * 0.8, len * 0.10, radius * 0.8);
+            group.add(m);
+          }
+          continue;
+        }
         // two halves, each in its own atom's colour
         for (const [from, sym, t0] of [[A, A.symbol, 0], [A, B.symbol, 0.5]]) {
           const m = new THREE.Mesh(cylinder, atomMaterial(solidColor(sym)));

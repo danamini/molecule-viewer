@@ -7,7 +7,7 @@ a grain of salt, a computer chip) and zoom in: its material, its molecules, thei
 proton's quarks, and finally the Planck length. Thirty-two powers of ten in one continuous zoom, with
 the scale kept human all the way down.
 
-![The landing page: everything is made of something smaller](docs/landing.jpg)
+![The landing page with a snowflake and five levels of scale](docs/landing.jpg)
 
 | Molecules as electron clouds | An atom's orbitals | A proton's quarks |
 | --- | --- | --- |
@@ -21,7 +21,9 @@ the scale kept human all the way down.
 
 - **A story to follow.** The landing page lays out five chapters along the scale (things you can hold,
   molecules, elements, particles, the Planck length). *Start the journey* is a captioned descent from a
-  snowflake to the bottom of physics that shows why snowflakes have six arms.
+  snowflake to the Planck length. Pause to read, step back or forward, or stop to explore the current model.
+- **Find a model.** Press `/` on the opening screen or in the viewer. Try `Fe`, `H₂O`, `NH3`, `Z80` or
+  `electron`. Use the arrow keys to choose a result and Enter to open it. Press `F` to fit the model back into view.
 - **Journeys from real things.** A snowflake, a grain of salt, a diamond, a quartz crystal on its rock,
   pencil lead, a gold ring, a computer chip (a Zilog Z80 on its circuit board) and a cup of coffee, lit as
   studio objects. Composite things carry labelled hotspots: zoom into the chip's bond wire and land in gold, the
@@ -32,12 +34,13 @@ the scale kept human all the way down.
   with its blocks labelled (decode PLA,
   control, timing, incrementer, register file, ALU), then one NMOS transistor cut open and switching,
   then each of its materials.
-- **Real molecules.** 53 molecules with PubChem's computed 3D coordinates and 13 crystal lattices built
-  from measured cell parameters, plus live search across PubChem's 100+ million compounds. Draw them as
+- **Real molecules.** 42 PubChem conformers, 10 experimental NIST geometries, a C60 cage based on electron diffraction and 13 crystal structures, plus live search across PubChem's 100+ million compounds. Draw them as
   shimmering electron clouds, ball and stick, space filling or skeleton; click atoms to measure: numbered
   tags on the atoms and a readout of each distance and the angle.
-- **Below the molecule.** Atoms show their real electron configuration as orbitals (hydrogen-like,
-  scaled by Slater's rules), with drawn s, p, d and f shapes to show one type at a time, the nucleus its true proton and neutron counts (enlarged, or at true size),
+  In **Details**, choose **Measure** on any of the 11 reference models to pause rotation and inspect an example.
+  Try benzene for equivalent bonds or C₆₀ for two different carbon–carbon distances.
+- **Below the molecule.** Neutral atoms show approximate orbitals (hydrogen-like,
+  scaled by Slater's rules), with drawn s, p, d and f shapes to show one type at a time, the nucleus its true proton and neutron counts (enlarged or at estimated scale),
   nucleons their quarks, electrons their field, and the Planck length Wheeler's quantum foam, labelled
   as a guess.
 - **Scale you can feel.** A live magnification, a ruler from your height to 10⁻³⁵ m, and comparisons
@@ -84,14 +87,17 @@ to add a molecule, a journey or a part.
 
 ## Data
 
-- Structures: [PubChem](https://pubchem.ncbi.nlm.nih.gov) 3D conformers, fetched by
-  `tools/build_library.py` (`npm run build:library`), which writes `molecules.js`. Buckminsterfullerene
-  has no PubChem conformer, so its geometry is computed there, as are the crystal lattices.
-- Crystals: α-quartz (Levien, Prewitt and Weidner 1980), diamond, rock salt, graphene, gold, copper,
-  aluminium, iron (α), silicon and ice Ih, from standard lattice parameters; ice's hydrogens follow the
-  Bernal–Fowler ice rules.
-- Elements: Jmol CPK colours; Cordero et al. (2008) covalent and Bondi (1964) / Alvarez (2013) van der
-  Waals radii. Particles: Particle Data Group masses, rounded.
+See the [science review](docs/science.md) for reference values, limits of each model and audit results.
+Open **Science sources** in the Details panel for links specific to the current view.
+
+![Benzene with two equal carbon–carbon distances and a 120° angle](docs/measurement.jpg)
+
+- Molecular structures come from [PubChem3D](https://pubchem.ncbi.nlm.nih.gov/docs/pubchem3d),
+  [NIST CCCBDB](https://cccbdb.nist.gov/) and [C60 gas-phase diffraction](https://pubmed.ncbi.nlm.nih.gov/17742230/).
+  Run `npm run build:library -- --reuse-conformers` to rebuild from existing PubChem records.
+  Omit the flag to fetch fresh records.
+- Element data use [CIAAW weights](https://ciaaw.org/abridged-atomic-weights.htm) where defined.
+  Particle data use the [Particle Data Group tables](https://pdg.lbl.gov/2025/tables/contents_tables.html).
 - Z80 die: the datapath layout follows Ken Shirriff's reverse engineering of Z80 die photos
   ([righto.com](https://www.righto.com/2014/10/how-z80s-registers-are-implemented-down.html)); the
   control area is drawn schematically. The journey objects and the transistor are drawn, not photographed.

@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Build molecules.js: the curated library with real 3D coordinates.
 
-Each molecule's atoms, bonds and bond orders come from PubChem's computed 3D
+Most molecules' atoms, bonds and bond orders come from PubChem's computed 3D
 conformer (PUG REST, record_type=3d); its formula, weight and IUPAC name from
-PubChem's properties. Buckminsterfullerene has no PubChem conformer, so its
-truncated icosahedron is computed here (a regular truncated icosahedron,
-every C-C bond 1.42 A; real C60 has about 1.39 A between two hexagons and 1.45 A on a pentagon).
+PubChem's properties. Small reference molecules use experimental geometries
+from NIST CCCBDB. C60 uses the two gas-phase bond lengths from Hedberg et al.
 
 Run:  python3 tools/build_library.py   (writes molecules.js at the repo root)
 """
@@ -23,13 +22,13 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / "molecules.js"
 # key, group, PubChem name (or None for computed), display name, Wikipedia title, one line on why it matters
 LIBRARY = [
     ("water", "Essentials", "water", "Water", "Water",
-     "Two hydrogens bent at about 104.5° around an oxygen. That bend makes water polar, and polarity makes it the solvent of life."),
+     "The O–H bonds are polar. At an angle of 104.5° their dipoles do not cancel, so a water molecule has a positive side and a negative side."),
     ("carbon-dioxide", "Essentials", "carbon dioxide", "Carbon dioxide", "Carbon_dioxide",
      "A straight line with a double bond on each side. Plants pull it from the air; every breath you exhale carries it out."),
     ("oxygen", "Essentials", "oxygen", "Oxygen", "Oxygen",
      "Two atoms joined by a double bond. About 21% of the air you are breathing."),
     ("ozone", "Essentials", "ozone", "Ozone", "Ozone",
-     "Three oxygens in a bent chain. High in the stratosphere it absorbs much of the Sun's harmful ultraviolet light."),
+     "The two O–O bonds in this bent molecule are equivalent. The π electrons spread across all three atoms. High in the stratosphere it absorbs much of the Sun's harmful ultraviolet light."),
     ("ammonia", "Essentials", "ammonia", "Ammonia", "Ammonia",
      "A nitrogen atop three hydrogens, shaped like a squat pyramid. Made industrially, it fertilises much of the world's food."),
     ("methane", "Essentials", "methane", "Methane", "Methane",
@@ -39,12 +38,12 @@ LIBRARY = [
     ("nitrous-oxide", "Essentials", "nitrous oxide", "Nitrous oxide", "Nitrous_oxide",
      "Laughing gas: a straight N–N–O line, used as an anaesthetic since the 1840s."),
     ("acetylene", "Essentials", "acetylene", "Acetylene", "Acetylene",
-     "Two carbons held by a triple bond, the strongest kind. It burns hot enough to cut steel."),
+     "A carbon–carbon triple bond holds the two halves of this linear molecule together."),
     ("ethanol", "Essentials", "ethanol", "Ethanol", "Ethanol",
      "Two carbons and a hydroxyl group. Yeast has been making it for us for at least nine thousand years."),
 
     ("caffeine", "Everyday", "caffeine", "Caffeine", "Caffeine",
-     "Fits the brain's adenosine receptors without switching them on, so the signal for drowsiness never arrives."),
+     "Caffeine blocks adenosine receptors in the brain, which can temporarily reduce feelings of sleepiness."),
     ("aspirin", "Everyday", "aspirin", "Aspirin", "Aspirin",
      "Acetylsalicylic acid, a refined cousin of the salicylates in willow bark. Sold by Bayer since 1899."),
     ("paracetamol", "Everyday", "acetaminophen", "Paracetamol", "Paracetamol",
@@ -75,7 +74,7 @@ LIBRARY = [
      "The simplest ketone. Nail-polish remover, and something your own body makes when it burns fat."),
 
     ("dopamine", "Body and brain", "dopamine", "Dopamine", "Dopamine",
-     "A messenger for movement, motivation and reward. Its loss in one brain region causes Parkinson's disease."),
+     "A messenger involved in movement, motivation and reward. Parkinson’s disease involves the loss of dopamine-producing neurons."),
     ("serotonin", "Body and brain", "serotonin", "Serotonin", "Serotonin",
      "Linked to mood, but most of the body's serotonin is made in the gut."),
     ("adrenaline", "Body and brain", "epinephrine", "Adrenaline", "Adrenaline",
@@ -87,15 +86,15 @@ LIBRARY = [
     ("estradiol", "Body and brain", "estradiol", "Oestradiol", "Estradiol",
      "The main oestrogen. Compare it with testosterone: the same four-ring frame, but here the first ring is flat and aromatic."),
     ("cholesterol", "Body and brain", "cholesterol", "Cholesterol", "Cholesterol",
-     "Stiffens every animal cell membrane and is the starting material for steroid hormones."),
+     "Helps regulate the fluidity of animal cell membranes and serves as a precursor to steroid hormones."),
     ("retinal", "Body and brain", "retinal", "Retinal", "Retinal",
-     "The molecule that lets you see. A photon flips its chain from bent to straight, and a nerve signal begins."),
+     "In the eye, light changes 11-cis-retinal to the all-trans form shown here. This change activates a visual pigment."),
     ("glycine", "Body and brain", "glycine", "Glycine", "Glycine",
      "The smallest amino acid: its side chain is a single hydrogen."),
     ("tryptophan", "Body and brain", "tryptophan", "Tryptophan", "Tryptophan",
      "An essential amino acid, and the raw material for serotonin and melatonin."),
     ("atp", "Body and brain", "adenosine triphosphate", "ATP", "Adenosine_triphosphate",
-     "The cell's energy currency. Snapping off the last phosphate pays for nearly everything a cell does."),
+     "Cells couple ATP hydrolysis to processes that require energy. The overall reaction with water releases free energy. This model shows the neutral acid form."),
 
     ("adenine", "DNA", "adenine", "Adenine", "Adenine",
      "One of DNA's four letters. Pairs with thymine through two hydrogen bonds."),
@@ -115,10 +114,10 @@ LIBRARY = [
     ("artemisinin", "Medicine", "artemisinin", "Artemisinin", "Artemisinin",
      "From sweet wormwood. Its oxygen–oxygen bridge kills malaria parasites; Tu Youyou won the 2015 Nobel Prize for it."),
     ("metformin", "Medicine", "metformin", "Metformin", "Metformin",
-     "The first-line drug for type 2 diabetes, descended from a compound in French lilac."),
+     "A biguanide used in the treatment of type 2 diabetes."),
 
     ("benzene", "Shapes and materials", "benzene", "Benzene", "Benzene",
-     "A flat hexagon of carbon with its electrons shared all the way round. Kekulé proposed the ring in 1865."),
+     "Six carbon atoms form a flat hexagon. All six C–C bonds have the same length because the π electrons spread around the ring."),
     ("naphthalene", "Shapes and materials", "naphthalene", "Naphthalene", "Naphthalene",
      "Two benzene rings sharing an edge. The smell of old mothballs."),
     ("cubane", "Shapes and materials", "cubane", "Cubane", "Cubane",
@@ -126,11 +125,11 @@ LIBRARY = [
     ("adamantane", "Shapes and materials", "adamantane", "Adamantane", "Adamantane",
      "The smallest piece of a diamond's lattice, cut out and capped with hydrogens."),
     ("buckminsterfullerene", "Shapes and materials", None, "Buckminsterfullerene", "Buckminsterfullerene",
-     "Sixty carbons in the pattern of a football: 12 pentagons, 20 hexagons. Found in 1985; Nobel Prize 1996."),
+     "Sixty carbons form 12 pentagons and 20 hexagons. Edges shared by two hexagons are shorter than those around the pentagons."),
     ("epoxy", "Shapes and materials", "bisphenol A diglycidyl ether", "Epoxy resin", "Bisphenol_A_diglycidyl_ether",
      "The commonest building block of epoxy glues and coatings. Mixed with a hardener, millions of these link into one solid web."),
     ("isoprene", "Shapes and materials", "isoprene", "Isoprene", "Isoprene",
-     "The repeating unit of natural rubber: thousands of them in long, tangled, springy chains."),
+     "Natural rubber is mainly cis-1,4-polyisoprene. This is the free monomer, whose bonding changes when it forms a chain."),
     ("beta-carotene", "Shapes and materials", "beta-carotene", "Beta-carotene", "Beta-Carotene",
      "A long chain of alternating single and double bonds that absorbs blue light, so carrots look orange."),
 ]
@@ -164,43 +163,28 @@ def parse_sdf(text):
 
 
 def fullerene():
-    phi = (1 + 5 ** 0.5) / 2
-    base = [(0, 1, 3 * phi), (1, 2 + phi, 2 * phi), (phi, 2, phi ** 3)]
-    even = [(0, 1, 2), (1, 2, 0), (2, 0, 1)]
-    pts = set()
-    for v in base:
-        for p in even:
-            w = [v[p[0]], v[p[1]], v[p[2]]]
-            for signs in itertools.product((1, -1), repeat=3):
-                pts.add(tuple(round(s * c, 6) for s, c in zip(signs, w)))
-    pts = sorted(pts)
-    assert len(pts) == 60
-    scale = 1.42 / 2  # edge length 2 in these coordinates
-    atoms = [["C", round(x * scale, 3), round(y * scale, 3), round(z * scale, 3)] for x, y, z in pts]
-    bonds = []
-    for i, j in itertools.combinations(range(60), 2):
-        if abs(math.dist(pts[i], pts[j]) - 2) < 1e-3:
-            bonds.append([i, j, 1])
-    # A bond is hexagon-hexagon (double) when neither end's other bonds close a pentagon with it:
-    # mark doubles as a perfect matching that avoids pentagon edges (the 30 edges shared by two hexagons).
-    nbr = {i: set() for i in range(60)}
-    for a, b, _ in bonds:
-        nbr[a].add(b)
-        nbr[b].add(a)
-
-    def in_pentagon(a, b):
-        # a five-cycle through edge a-b: a-b-c-d-e-a
-        for c in nbr[b] - {a}:
-            for d in nbr[c] - {a, b}:
-                for e in nbr[d] - {a, b, c}:
-                    if a in nbr[e]:
-                        return True
-        return False
-
-    for bond in bonds:
-        if not in_pentagon(bond[0], bond[1]):
-            bond[2] = 2
-    assert sum(1 for b in bonds if b[2] == 2) == 30
+    # Truncate each directed icosahedral edge 1.458 Å from its start. The
+    # remaining middle segment is the shorter edge shared by two hexagons.
+    # Hedberg et al. (1991), https://pubmed.ncbi.nlm.nih.gov/17742230/
+    phi = (1 + math.sqrt(5)) / 2
+    vertices = []
+    for a, b in itertools.product((-1, 1), repeat=2):
+        vertices.extend([(0, a, b * phi), (a, b * phi, 0), (b * phi, 0, a)])
+    long, short = 1.458, 1.401
+    scale = (2 * long + short) / 2
+    atoms, bonds, edges = [], [], {}
+    for i, j in itertools.permutations(range(12), 2):
+        v, w = vertices[i], vertices[j]
+        if math.isclose(math.dist(v, w), 2):
+            edges[i, j] = len(atoms)
+            atoms.append(["C", *(round(scale * x + long * (y - x) / 2, 7) for x, y in zip(v, w))])
+    for (i, j), a in edges.items():
+        if i < j:
+            bonds.append([a, edges[j, i], 2])
+        for k in range(j + 1, 12):
+            if (i, k) in edges and (j, k) in edges:
+                bonds.append([a, edges[i, k], 1])
+    assert len(atoms) == 60 and len(bonds) == 90
     return atoms, bonds
 
 
@@ -443,7 +427,7 @@ CRYSTALS = [
      "α-quartz: every silicon sits in a tetrahedron of four oxygens, and the tetrahedra spiral up the crystal in one direction. That twist leaves the crystal with no centre of symmetry, so squeezing it makes a voltage, which is how it keeps time in watches.",
      "α-quartz lattice, a = 4.916 Å, c = 5.405 Å (Levien, Prewitt and Weidner, 1980)"),
     ("diamond", diamond, "Diamond", "Diamond", "C", 12.011,
-     "Every carbon bonded to four others in perfect tetrahedra, in all directions at once. No weak plane to slide along: the hardest natural material.",
+     "Inside diamond, each carbon bonds to four others in a tetrahedral network. Diamond resists scratching but can cleave along particular crystal planes.",
      "Diamond cubic lattice, a = 3.567 Å"),
     ("salt", salt, "Table salt", "Sodium_chloride", "NaCl", 58.44,
      "Not molecules at all: sodium and chloride ions alternate in a cube, each held by its six neighbours' charge. The lines here show those contacts, not shared electrons.",
@@ -467,21 +451,57 @@ CRYSTALS = [
      "Its oxide forms a film a few atoms thick that heals itself when scratched. That film is what makes stainless steel stainless.",
      "Body-centred cubic lattice, a = 2.885 Å"),
     ("nickel", nickel, "Nickel", "Nickel", "Ni", 58.693,
-     "Tough and corrosion-resistant. In stainless steel it holds the iron in a face-centred crystal, which is why 18/10 stainless steel, used for good cutlery and sinks, is not magnetic.",
+     "Nickel helps stabilise the face-centred cubic structure of austenitic stainless steels.",
      "Face-centred cubic lattice, a = 3.524 Å"),
     ("silver", silver, "Silver", "Silver", "Ag", 107.87,
      "The best electrical conductor of any element, its atoms packed the same way as gold's.",
      "Face-centred cubic lattice, a = 4.086 Å"),
     ("silicon", silicon, "Silicon", "Silicon", "Si", 28.085,
-     "The crystal inside every computer chip: silicon arranged exactly like diamond, refined until stray atoms are about one in a billion, then laced with traces of boron or phosphorus on purpose.",
+     "Silicon has the diamond cubic structure. Chip makers can change its conductivity by adding small amounts of boron or phosphorus.",
      "Diamond cubic lattice, a = 5.431 Å"),
     ("ice", ice, "Ice", "Ice_Ih", "H2O", 18.015,
-     "Hexagonal ice. Each water molecule holds four neighbours by hydrogen bonds (dashed), and the bonds close into rings of six. Look down the crystal and the rings line up into hexagonal channels.",
+     "Hexagonal ice. In the interior, each water molecule holds four neighbours by hydrogen bonds (dashed), and the bonds close into rings of six. Look down the crystal and the rings line up into hexagonal channels.",
      "Ice Ih lattice, a = 4.518 Å, c = 7.356 Å; hydrogens placed by the Bernal–Fowler ice rules"),
 ]
 
 
-def main():
+# NIST CCCBDB experimental Cartesian coordinates (Å), rotated for the initial
+# view. Columns are CAS digits, PubChem CID, formula, molar mass, IUPAC name,
+# atoms and connectivity. See https://cccbdb.nist.gov/exp2x.asp?casno=CAS
+REFERENCE = {
+    "carbon-dioxide": ("124389", 280, "CO2", 44.01, "carbon dioxide",
+        [['C', 0.0, 0.0, -0.0], ['O', 1.1621, 0.0, -0.0], ['O', -1.1621, 0.0, -0.0]],
+        [[0, 1, 2], [0, 2, 2]]),
+    "oxygen": ("7782447", 977, "O2", 32.0, "molecular oxygen",
+        [['O', 0.0, 0.0, -0.0], ['O', 1.2075, 0.0, -0.0]],
+        [[0, 1, 2]]),
+    "ozone": ("10028156", 24823, "O3", 48.0, "ozone",
+        [['O', 0.0, 0.0, 0.0], ['O', 1.0885, 0.6697, 0.0], ['O', -1.0885, 0.6697, 0.0]],
+        [[0, 1, 1.5], [0, 2, 1.5]]),
+    "ammonia": ("7664417", 222, "H3N", 17.03, "azane",
+        [['N', 0.0, 0.0, 0.0], ['H', 0.0, -0.9377, -0.3816], ['H', 0.8121, 0.4689, -0.3816], ['H', -0.8121, 0.4689, -0.3816]],
+        [[0, 1, 1], [0, 2, 1], [0, 3, 1]]),
+    "methane": ("74828", 297, "CH4", 16.04, "methane",
+        [['C', 0.0, 0.0, 0.0], ['H', 0.6276, 0.6276, 0.6276], ['H', 0.6276, -0.6276, -0.6276], ['H', -0.6276, 0.6276, -0.6276], ['H', -0.6276, -0.6276, 0.6276]],
+        [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1]]),
+    "hydrogen-peroxide": ("7722841", 784, "H2O2", 34.02, "hydrogen peroxide",
+        [['O', 0.0, 0.7375, -0.0528], ['O', 0.0, -0.7375, -0.0528], ['H', 0.819, 0.817, 0.422], ['H', -0.819, -0.817, 0.422]],
+        [[0, 1, 1], [0, 2, 1], [1, 3, 1]]),
+    "nitrous-oxide": ("10024972", 948, "N2O", 44.01, "nitrous oxide",
+        [['N', -1.1998, 0.0, -0.0], ['N', -0.0716, 0.0, -0.0], ['O', 1.1126, 0.0, -0.0]],
+        [[0, 1, 3], [1, 2, 1]]),
+    "acetylene": ("74862", 6326, "C2H2", 26.04, "acetylene",
+        [['C', 0.6013, 0.0, -0.0], ['C', -0.6013, 0.0, -0.0], ['H', 1.6644, 0.0, -0.0], ['H', -1.6644, 0.0, -0.0]],
+        [[0, 1, 3], [0, 2, 1], [1, 3, 1]]),
+    "benzene": ("71432", 241, "C6H6", 78.11, "benzene",
+        [['C', 0.0, 1.397, 0.0], ['C', 1.2098, 0.6985, 0.0], ['C', 1.2098, -0.6985, 0.0], ['C', 0.0, -1.397, 0.0], ['C', -1.2098, -0.6985, 0.0], ['C', -1.2098, 0.6985, 0.0], ['H', 0.0, 2.481, 0.0], ['H', 2.1486, 1.2405, 0.0], ['H', 2.1486, -1.2405, 0.0], ['H', 0.0, -2.481, 0.0], ['H', -2.1486, -1.2405, 0.0], ['H', -2.1486, 1.2405, 0.0]],
+        [[0, 1, 1.5], [1, 2, 1.5], [2, 3, 1.5], [3, 4, 1.5], [4, 5, 1.5], [5, 0, 1.5], [0, 6, 1], [1, 7, 1], [2, 8, 1], [3, 9, 1], [4, 10, 1], [5, 11, 1]]),
+}
+
+
+def main(cached=None):
+    """Optionally reuse previously fetched conformers when revising the built-in models."""
+
     crystals = []
     for key, build, name, wiki, formula, weight, blurb, source in CRYSTALS:
         atoms, bonds, *extra = build()
@@ -491,12 +511,27 @@ def main():
         print(f"{key:22} {formula:12} {len(atoms):4} atoms  {len(bonds)} bonds (lattice)")
     out = []
     for key, group, query, name, wiki, blurb in LIBRARY:
-        if query is None:
+        if key == "water":
+            # NIST CCCBDB, gas-phase equilibrium geometry, https://cccbdb.nist.gov/exp2x.asp?casno=7732185
+            half_angle = math.radians(104.478 / 2)
+            x, y = (round(0.9578 * f(half_angle), 7) for f in (math.sin, math.cos))
+            entry = dict(key=key, name=name, group=group, wiki=wiki, blurb=blurb, cid=962,
+                         iupac="oxidane", formula="H2O", weight=18.015,
+                         cas="7732185", source="NIST CCCBDB gas-phase geometry", atoms=[["O", 0, 0, 0], ["H", x, y, 0], ["H", -x, y, 0]],
+                         bonds=[[0, 1, 1], [0, 2, 1]])
+        elif query is None:
             atoms, bonds = fullerene()
             entry = dict(key=key, name=name, group=group, wiki=wiki, blurb=blurb, cid=123591,
                          iupac="(C60-Ih)[5,6]fullerene", formula="C60", weight=720.6,
-                         source="Computed truncated icosahedron (PubChem has no 3D conformer)",
+                         source="C₆₀ model from gas-phase electron diffraction, Hedberg et al. (1991)",
                          atoms=atoms, bonds=bonds)
+        elif key in REFERENCE:
+            cas, cid, formula, weight, iupac, atoms, bonds = REFERENCE[key]
+            entry = dict(key=key, name=name, group=group, wiki=wiki, blurb=blurb, cid=cid,
+                         iupac=iupac, formula=formula, weight=weight, cas=cas,
+                         source="NIST CCCBDB gas-phase geometry", atoms=atoms, bonds=bonds)
+        elif cached is not None:
+            entry = dict(cached[key], name=name, group=group, wiki=wiki, blurb=blurb)
         else:
             q = urllib.parse.quote(query)
             sdf = get(f"{PUG}/compound/name/{q}/SDF?record_type=3d")
@@ -513,11 +548,19 @@ def main():
     out += crystals
     body = ",\n".join(json.dumps(e, ensure_ascii=False, separators=(",", ":")) for e in out)
     OUT.write_text(
-        "// Generated by tools/build_library.py from PubChem 3D conformers (https://pubchem.ncbi.nlm.nih.gov).\n"
+        "// Generated by tools/build_library.py. See each entry for its geometry source.\n"
         "// Atoms are [element, x, y, z] in angstroms; bonds are [atomIndex, atomIndex, order]. Do not edit by hand.\n"
         f"export const LIBRARY = [\n{body}\n];\n")
     print(f"wrote {OUT} ({OUT.stat().st_size // 1024} KB)")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--reuse-conformers", action="store_true", help="reuse PubChem records from molecules.js")
+    args = parser.parse_args()
+    cache = None
+    if args.reuse_conformers:
+        data = OUT.read_text().split("export const LIBRARY = ", 1)[1].strip().removesuffix(";")
+        cache = {e["key"]: e for e in json.loads(data) if e["source"] == "PubChem 3D conformer"}
+    main(cache)

@@ -3,6 +3,7 @@
 // framing, metresPerUnit for the scale bar.
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { nucleusDiameterFm, PROTON_RMS_FM } from './scale.js';
 import { element } from './elements.js';
 import { atomOrbitals, orbitalPoints, cloudMaterial, pointsFrom, buffer, push, gauss, randomDir } from './cloud.js';
 
@@ -37,13 +38,13 @@ export function atomLevel(symbol) {
     return b;
   })(), cloudMaterial({ size: 0.12, rate: 0.5 }));
   group.add(glow);
-  // at true scale the nucleus shrinks to its real radius (1.2 fm × A^1/3), far below a pixel; a marker
+  // at model scale the nucleus shrinks to its estimated radius, far below a pixel; a marker
   // shows where it is
   const metresPerUnit = 1e-10 / scale; // one Å is `scale` units
-  const trueRadius = 1.2e-15 * Math.cbrt(Math.max(1, data.el.A)) / metresPerUnit;
+  const trueRadius = nucleusDiameterFm(data.el.A) * 0.5e-15 / metresPerUnit;
   const marker = document.createElement('div');
   marker.className = 'nucleus-marker';
-  marker.innerHTML = '<i></i><span>The nucleus is here, drawn to scale</span>';
+  marker.innerHTML = '<i></i><span>Estimated nucleus position and scale</span>';
   const markerObj = new CSS2DObject(marker);
   markerObj.visible = false;
   group.add(markerObj);
@@ -110,13 +111,13 @@ export function nucleusLevel(symbol) {
     group.add(m);
     meshes.push(m);
   });
-  const fm = 0.84e-15; // proton charge radius, metres; one nucleon radius in scene units
+  const diameterFm = nucleusDiameterFm(A);
   let radius = 0;
   pos.forEach(p => { radius = Math.max(radius, p.length() + r0); });
   return {
     kind: 'nucleus', group, radius: radius * 1.55, protons: Z, neutrons: N, A, meshes,
-    diameterFm: 2 * 1.2 * Math.cbrt(A),
-    metresPerUnit: fm / r0,
+    diameterFm,
+    metresPerUnit: diameterFm * 1e-15 / (2 * radius),
     update: t => meshes.forEach(m => {
       const w = 0.04;
       m.position.set(m.userData.home.x + Math.sin(t * 2.1 + m.userData.phase) * w,
@@ -183,7 +184,7 @@ export function nucleonLevel(kind = 'proton') {
   const pa = new THREE.Vector3(), pb = new THREE.Vector3(), pt = new THREE.Vector3();
   return {
     kind: 'nucleon', nucleon: kind, flavours, group, radius: 5.2, quarks,
-    metresPerUnit: 0.84e-15 / 3.4,
+    metresPerUnit: PROTON_RMS_FM * 1e-15 / 3.4,
     update: t => {
       tick(group, t);
       quarks.forEach((q, i) => {

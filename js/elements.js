@@ -19,7 +19,7 @@ const ROWS = [
   ['P', 15, 'Phosphorus', 30.974, 0xff8000, 1.07, 1.80, 31, 'Nonmetal'],
   ['S', 16, 'Sulfur', 32.06, 0xffff30, 1.05, 1.80, 32, 'Nonmetal'],
   ['Cl', 17, 'Chlorine', 35.45, 0x1ff01f, 1.02, 1.75, 35, 'Halogen'],
-  ['Ar', 18, 'Argon', 39.948, 0x80d1e3, 1.06, 1.88, 40, 'Noble gas'],
+  ['Ar', 18, 'Argon', 39.95, 0x80d1e3, 1.06, 1.88, 40, 'Noble gas'],
   ['K', 19, 'Potassium', 39.098, 0x8f40d4, 2.03, 2.75, 39, 'Alkali metal'],
   ['Ca', 20, 'Calcium', 40.078, 0x3dff00, 1.76, 2.31, 40, 'Alkaline earth metal'],
   ['Sc', 21, 'Scandium', 44.956, 0xe6e6e6, 1.70, 2.15, 45, 'Transition metal'],
@@ -41,7 +41,7 @@ const ROWS = [
   ['Rb', 37, 'Rubidium', 85.468, 0x702eb0, 2.20, 3.03, 85, 'Alkali metal'],
   ['Sr', 38, 'Strontium', 87.62, 0x00ff00, 1.95, 2.49, 88, 'Alkaline earth metal'],
   ['Y', 39, 'Yttrium', 88.906, 0x94ffff, 1.90, 2.32, 89, 'Transition metal'],
-  ['Zr', 40, 'Zirconium', 91.224, 0x94e0e0, 1.75, 2.23, 90, 'Transition metal'],
+  ['Zr', 40, 'Zirconium', 91.222, 0x94e0e0, 1.75, 2.23, 90, 'Transition metal'],
   ['Nb', 41, 'Niobium', 92.906, 0x73c2c9, 1.64, 2.18, 93, 'Transition metal'],
   ['Mo', 42, 'Molybdenum', 95.95, 0x54b5b5, 1.54, 2.17, 98, 'Transition metal'],
   ['Tc', 43, 'Technetium', 98, 0x3b9e9e, 1.47, 2.16, 98, 'Transition metal'],
@@ -66,9 +66,10 @@ const ROWS = [
   ['U', 92, 'Uranium', 238.03, 0x008fff, 1.96, 1.86, 238, 'Actinide'],
 ];
 
-// Every element, for the periodic table: symbol, name, standard atomic mass (the longest-lived isotope's
-// mass number for elements with no stable isotope) and family. Superheavy families from 113 on are predicted.
-const ALL = `H Hydrogen 1.008 nm|He Helium 4.0026 ng|Li Lithium 6.94 am|Be Beryllium 9.0122 ae|B Boron 10.81 ml|C Carbon 12.011 nm|N Nitrogen 14.007 nm|O Oxygen 15.999 nm|F Fluorine 18.998 ha|Ne Neon 20.180 ng|Na Sodium 22.990 am|Mg Magnesium 24.305 ae|Al Aluminium 26.982 pt|Si Silicon 28.085 ml|P Phosphorus 30.974 nm|S Sulfur 32.06 nm|Cl Chlorine 35.45 ha|Ar Argon 39.948 ng|K Potassium 39.098 am|Ca Calcium 40.078 ae|Sc Scandium 44.956 tm|Ti Titanium 47.867 tm|V Vanadium 50.942 tm|Cr Chromium 51.996 tm|Mn Manganese 54.938 tm|Fe Iron 55.845 tm|Co Cobalt 58.933 tm|Ni Nickel 58.693 tm|Cu Copper 63.546 tm|Zn Zinc 65.38 tm|Ga Gallium 69.723 pt|Ge Germanium 72.630 ml|As Arsenic 74.922 ml|Se Selenium 78.971 nm|Br Bromine 79.904 ha|Kr Krypton 83.798 ng|Rb Rubidium 85.468 am|Sr Strontium 87.62 ae|Y Yttrium 88.906 tm|Zr Zirconium 91.224 tm|Nb Niobium 92.906 tm|Mo Molybdenum 95.95 tm|Tc Technetium 98 tm|Ru Ruthenium 101.07 tm|Rh Rhodium 102.91 tm|Pd Palladium 106.42 tm|Ag Silver 107.87 tm|Cd Cadmium 112.41 tm|In Indium 114.82 pt|Sn Tin 118.71 pt|Sb Antimony 121.76 ml|Te Tellurium 127.60 ml|I Iodine 126.90 ha|Xe Xenon 131.29 ng|Cs Caesium 132.91 am|Ba Barium 137.33 ae|La Lanthanum 138.91 la|Ce Cerium 140.12 la|Pr Praseodymium 140.91 la|Nd Neodymium 144.24 la|Pm Promethium 145 la|Sm Samarium 150.36 la|Eu Europium 151.96 la|Gd Gadolinium 157.25 la|Tb Terbium 158.93 la|Dy Dysprosium 162.50 la|Ho Holmium 164.93 la|Er Erbium 167.26 la|Tm Thulium 168.93 la|Yb Ytterbium 173.05 la|Lu Lutetium 174.97 la|Hf Hafnium 178.49 tm|Ta Tantalum 180.95 tm|W Tungsten 183.84 tm|Re Rhenium 186.21 tm|Os Osmium 190.23 tm|Ir Iridium 192.22 tm|Pt Platinum 195.08 tm|Au Gold 196.97 tm|Hg Mercury 200.59 tm|Tl Thallium 204.38 pt|Pb Lead 207.2 pt|Bi Bismuth 208.98 pt|Po Polonium 209 pt|At Astatine 210 ha|Rn Radon 222 ng|Fr Francium 223 am|Ra Radium 226 ae|Ac Actinium 227 ac|Th Thorium 232.04 ac|Pa Protactinium 231.04 ac|U Uranium 238.03 ac|Np Neptunium 237 ac|Pu Plutonium 244 ac|Am Americium 243 ac|Cm Curium 247 ac|Bk Berkelium 247 ac|Cf Californium 251 ac|Es Einsteinium 252 ac|Fm Fermium 257 ac|Md Mendelevium 258 ac|No Nobelium 259 ac|Lr Lawrencium 266 ac|Rf Rutherfordium 267 tm|Db Dubnium 268 tm|Sg Seaborgium 269 tm|Bh Bohrium 270 tm|Hs Hassium 269 tm|Mt Meitnerium 278 tm|Ds Darmstadtium 281 tm|Rg Roentgenium 282 tm|Cn Copernicium 285 tm|Nh Nihonium 286 pt|Fl Flerovium 289 pt|Mc Moscovium 290 pt|Lv Livermorium 293 pt|Ts Tennessine 294 ha|Og Oganesson 294 ng`;
+// CIAAW abridged standard atomic weights (2024). Where none is defined, store a
+// representative mass number for the illustrated isotope. These are not atomic weights.
+export const hasStandardWeight = Z => Z <= 83 ? Z !== 43 && Z !== 61 : Z >= 90 && Z <= 92;
+const ALL = `H Hydrogen 1.008 nm|He Helium 4.0026 ng|Li Lithium 6.94 am|Be Beryllium 9.0122 ae|B Boron 10.81 ml|C Carbon 12.011 nm|N Nitrogen 14.007 nm|O Oxygen 15.999 nm|F Fluorine 18.998 ha|Ne Neon 20.180 ng|Na Sodium 22.990 am|Mg Magnesium 24.305 ae|Al Aluminium 26.982 pt|Si Silicon 28.085 ml|P Phosphorus 30.974 nm|S Sulfur 32.06 nm|Cl Chlorine 35.45 ha|Ar Argon 39.95 ng|K Potassium 39.098 am|Ca Calcium 40.078 ae|Sc Scandium 44.956 tm|Ti Titanium 47.867 tm|V Vanadium 50.942 tm|Cr Chromium 51.996 tm|Mn Manganese 54.938 tm|Fe Iron 55.845 tm|Co Cobalt 58.933 tm|Ni Nickel 58.693 tm|Cu Copper 63.546 tm|Zn Zinc 65.38 tm|Ga Gallium 69.723 pt|Ge Germanium 72.630 ml|As Arsenic 74.922 ml|Se Selenium 78.971 nm|Br Bromine 79.904 ha|Kr Krypton 83.798 ng|Rb Rubidium 85.468 am|Sr Strontium 87.62 ae|Y Yttrium 88.906 tm|Zr Zirconium 91.222 tm|Nb Niobium 92.906 tm|Mo Molybdenum 95.95 tm|Tc Technetium 98 tm|Ru Ruthenium 101.07 tm|Rh Rhodium 102.91 tm|Pd Palladium 106.42 tm|Ag Silver 107.87 tm|Cd Cadmium 112.41 tm|In Indium 114.82 pt|Sn Tin 118.71 pt|Sb Antimony 121.76 ml|Te Tellurium 127.60 ml|I Iodine 126.90 ha|Xe Xenon 131.29 ng|Cs Caesium 132.91 am|Ba Barium 137.33 ae|La Lanthanum 138.91 la|Ce Cerium 140.12 la|Pr Praseodymium 140.91 la|Nd Neodymium 144.24 la|Pm Promethium 145 la|Sm Samarium 150.36 la|Eu Europium 151.96 la|Gd Gadolinium 157.25 la|Tb Terbium 158.93 la|Dy Dysprosium 162.50 la|Ho Holmium 164.93 la|Er Erbium 167.26 la|Tm Thulium 168.93 la|Yb Ytterbium 173.05 la|Lu Lutetium 174.97 la|Hf Hafnium 178.49 tm|Ta Tantalum 180.95 tm|W Tungsten 183.84 tm|Re Rhenium 186.21 tm|Os Osmium 190.23 tm|Ir Iridium 192.22 tm|Pt Platinum 195.08 tm|Au Gold 196.97 tm|Hg Mercury 200.59 tm|Tl Thallium 204.38 pt|Pb Lead 207.2 pt|Bi Bismuth 208.98 pt|Po Polonium 209 pt|At Astatine 210 ha|Rn Radon 222 ng|Fr Francium 223 am|Ra Radium 226 ae|Ac Actinium 227 ac|Th Thorium 232.04 ac|Pa Protactinium 231.04 ac|U Uranium 238.03 ac|Np Neptunium 237 ac|Pu Plutonium 244 ac|Am Americium 243 ac|Cm Curium 247 ac|Bk Berkelium 247 ac|Cf Californium 251 ac|Es Einsteinium 252 ac|Fm Fermium 257 ac|Md Mendelevium 258 ac|No Nobelium 259 ac|Lr Lawrencium 266 ac|Rf Rutherfordium 267 tm|Db Dubnium 268 tm|Sg Seaborgium 269 tm|Bh Bohrium 270 tm|Hs Hassium 269 tm|Mt Meitnerium 278 tm|Ds Darmstadtium 281 tm|Rg Roentgenium 282 tm|Cn Copernicium 285 tm|Nh Nihonium 286 pt|Fl Flerovium 289 pt|Mc Moscovium 290 pt|Lv Livermorium 293 pt|Ts Tennessine 294 ha|Og Oganesson 294 ng`;
 const FAMILY = { nm: 'Nonmetal', ng: 'Noble gas', am: 'Alkali metal', ae: 'Alkaline earth metal', ml: 'Metalloid',
   ha: 'Halogen', tm: 'Transition metal', pt: 'Post-transition metal', la: 'Lanthanide', ac: 'Actinide' };
 export const FAMILY_COLORS = { 'Nonmetal': 0x7cc4ff, 'Noble gas': 0xb48cff, 'Alkali metal': 0xff7a59, 'Alkaline earth metal': 0xffb04d,
@@ -89,7 +90,8 @@ export const ELEMENTS = Object.fromEntries(ALL.split('|').map((row, i) => {
   const [symbol, name, mass, fam] = row.split(' ');
   const Z = i + 1, family = FAMILY[fam];
   const known = DETAILED[symbol];
-  return [symbol, known ? { ...known, family } : {
+  return [symbol, known ? { ...known, family, standard: hasStandardWeight(Z) } : {
+    standard: hasStandardWeight(Z), estimatedVdw: true,
     symbol, Z, name, mass: +mass, family, color: FAMILY_COLORS[family], covalent: COVALENT[symbol] ?? 1.6, vdw: 2.1,
     measuredRadius: symbol in COVALENT,
     A: ABUNDANT[symbol] ?? Math.round(+mass), predicted: Z >= 113,
@@ -161,7 +163,7 @@ export function slaterZeff(Z, shells, n, l) {
   const sp = l <= 1;
   for (const [m, k, e] of shells) {
     const same = m === n && (sp ? k <= 1 : k === l);
-    const count = same ? e - 1 : e;
+    const count = same && k === l ? e - 1 : e;
     if (count <= 0) continue;
     if (same) shield += count * (n === 1 ? 0.30 : 0.35);
     else if (sp) {

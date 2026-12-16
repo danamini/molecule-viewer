@@ -48,7 +48,7 @@ export async function fetchCompound({ name, cid }, signal) {
     key: `cid-${sdf.cid}`, name: title.charAt(0).toUpperCase() + title.slice(1), group: 'Search', wiki: title,
     blurb: '', cid: sdf.cid, iupac: props.IUPACName || '', formula: props.MolecularFormula || '',
     weight: props.MolecularWeight ? +(+props.MolecularWeight).toFixed(2) : null,
-    source: flat ? 'PubChem 2D layout (no 3D conformer exists, so it is drawn flat)' : 'PubChem 3D conformer',
+    source: flat ? 'PubChem 2D layout (3D coordinates unavailable)' : 'PubChem 3D conformer',
     flat, atoms: sdf.atoms, bonds: sdf.bonds,
   };
 }
